@@ -41,6 +41,10 @@ docs/index.html*
 .claude/
 .gemini/
 .vscode/
+.opencode/
+.antigravity/
+opencode.json
+opencode_workspace.json
 .idea/
 *.swp
 *.swo

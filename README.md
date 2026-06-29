@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Release-v1.2.0-FF0069" alt="Version">
+  <img src="https://img.shields.io/badge/Release-v1.2.1-FF0069" alt="Version">
   <img src="https://img.shields.io/badge/R2-Cloudflare-orange" alt="cloudflare">
   <img src="https://img.shields.io/badge/Amazon_S3-AWS-brightgreen" alt="AWS">
   <img src="https://img.shields.io/badge/Buckets-Private_Storage-blue" alt="Storage">
@@ -17,7 +17,7 @@
 
 ## Overview
 
-<mark>**Vision & Architecture.**</mark> This project is a robust, high-performance private file management ecosystem engineered with a focus on absolute flexibility and security. Conceptualized, architected, and designed by **0xgrey**, it delivers a highly compatible and intuitive cloud storage interface powered by Cloudflare R2. By bridging the gap between streamlined user experience and enterprise-grade security protocols, the project anticipates the evolving needs of personal data management while ensuring a seamless, low-latency operational environment.
+**Vision and Architecture.** This project is a robust, high-performance private file management ecosystem engineered with a focus on absolute flexibility and security. Conceptualized, architected, and designed by **0xgrey**, it delivers a highly compatible and intuitive cloud storage interface powered by Cloudflare R2. By bridging the gap between streamlined user experience and enterprise-grade security protocols, the project anticipates the evolving needs of personal data management while ensuring a seamless, low-latency operational environment.
 
 ### Key Features
 
@@ -25,7 +25,8 @@
 - 📊 **Real-Time Analytics**: Live API data tracking for bucket utilization, active progress bars, storage capacity metrics, and monthly bandwidth reset monitoring (e.g., 10GB quotas).
 - 📁 **Advanced File Management**: High-speed chunked uploads (1GB+ scalable), real-time filename search, download analytics, secure sharing links, and direct RAW streaming modes.
 - 🎨 **Dynamic Media Interface**: Intelligent media handling supporting extensive file-type icons, rich preview effects, and a responsive sliding-grid layout.
-- 🧩 **Universal S3 Compatibility**: Built on the robust Amazon S3 API (`boto3`) ensuring seamless deployment, high-throughput streaming, and interoperability across cloud providers.
+- 🛡️ **Edge Gateway (Cloudflare Workers)**: High-performance edge proxy powered by Cloudflare Workers. Acts as the exclusive secure gateway between the public web and your private R2 bucket, with customizable landing pages and built-in anti-scraper protection.
+- 🧩 **Universal S3 Compatibility**: Built on the robust Amazon S3 API (boto3) ensuring seamless deployment, high-throughput streaming, and interoperability across cloud providers.
 - 🗑️ **Lifecycle & Cleanup (Trash & Burn)**: Comprehensive state management with global bucket wipe capabilities, preventing orphaned data and maintaining R2 integrity.
 - 🐳 **Containerized Infrastructure**: Production-ready Docker environment featuring a dual-proxy setup, highly optimized zero-cache Nginx configurations, and strict isolation.
 - ☁️ **Cloudflare R2 Backbone**: Powered by Cloudflare's distributed edge infrastructure for zero-egress, high-availability private data management.
@@ -71,8 +72,10 @@ cloudflare-storage/
 │   ├── script.js
 │   └── src/
 │       └── favicon.ico
+├── workers/
+│   └── worker_example.js  # Edge Gateway Worker code for R2
 ├── docs/
-+   ├── README.md          # Guides main host nginx + template
++   ├── # main host nginx + template
 │   └── /etc/nginx/sites-available/your-domain
 │
 ├── LICENSE
@@ -159,7 +162,7 @@ AUTH_SESSION_HOURS=24
 > 1. Use mode Custom Domain (Production)
 - **Policy name**: `web-app-cors`
 - **Allowed origins**: `https://your-domain`
-- **Allowed methods**: Pilih `GET`, `POST`, `PUT`, `DELETE`, `HEAD`
+- **Allowed methods**: Choose `GET`, `POST`, `PUT`, `DELETE`, `HEAD`
 - **Allowed headers**: `*`
 - **Max age seconds**: `86400`
 - **Click "Add policy or save"`**
@@ -179,6 +182,26 @@ AUTH_SESSION_HOURS=24
   }
 ]
 ```
+
+### Edge Gateway (Cloudflare Workers)
+
+This project includes an **Edge Gateway** — a Cloudflare Worker that acts as the exclusive secure proxy to your private R2 bucket.
+
+**Setup:**
+
+1. **R2 → Private** — Don't Enable Public Access / Custom Domain in R2 Settings
+2. **Create Worker** — Workers & Pages → Create Worker → Deploy
+3. **Binding** — Worker → Settings → Bindings → R2 Bucket → Variable: `MY_BUCKET`
+4. **Domain** — Worker → Domains → Add custom domain
+5. **Paste Code** — Edit Code → paste content from `workers/worker_example.js` → Deploy
+
+**Customizing Your Gateway Landing Page:**
+1. Design your own landing page using any HTML/CSS/JS you prefer
+2. Upload it to your R2 bucket as file name `gateway.html`
+3. The Worker automatically detects and serves it as your custom landing page
+4. If no `gateway.html` exists, a default branding page is displayed
+
+> Keep your R2 bucket **private** — the Worker is the only entry point for all assets.
 
 ### 3. Build and Start
 > Starting running
